@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243F">
+<title>Neer Seva - Speak for help in your language</title>
+<style>
+  :root {
+    --sea: #E3EEEA; --sea-deep: #BFD9E8; --land: #D3E5D6;
+    --paper: #FFFFFF; --ink: #14243F; --mute: #55657C; --line: #C9DCD5;
+    --turmeric: #F2A81D; --turmeric-deep: #D18A00;
+    --coral: #D8432F; --amber: #B9650C; --teal: #1B7F68;
+    --r-lg: 22px; --r-md: 14px;
+    font-family: "Avenir Next", "Segoe UI", "Noto Sans", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--ink); background: var(--sea); min-height: 100vh;
+    background-image: radial-gradient(1200px 500px at 85% -10%, #F7FBFA 0%, transparent 60%), radial-gradient(900px 400px at -10% 110%, #CFE6EE 0%, transparent 60%); }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+  .hide { display: none !important; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px 56px; }
+
+  /* top bar */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 34px; height: 34px; }
+  .brand h1 { margin: 0; font-size: 19px; letter-spacing: -.01em; line-height: 1.1; }
+  .brand small { display: block; color: var(--mute); font-size: 12.5px; font-weight: 500; }
+  .net { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; background: var(--paper); border: 1px solid var(--line); padding: 6px 11px; border-radius: 99px; }
+  .net i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .net.off i { background: var(--coral); }
+
+  /* tabs */
+  .tabs { display: inline-flex; background: #D2E3DE; border-radius: 99px; padding: 4px; margin: 10px 0 18px; }
+  .tabs button { border: 0; background: transparent; padding: 10px 20px; border-radius: 99px; font-weight: 700; cursor: pointer; color: var(--mute); }
+  .tabs button.on { background: var(--ink); color: #fff; }
+
+  /* caller layout */
+  .caller { display: grid; gap: 22px; grid-template-columns: 1fr; }
+  @media (min-width: 880px) { .caller { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .hero h2 { font-size: clamp(30px, 6vw, 46px); line-height: 1.04; letter-spacing: -.025em; margin: 6px 0 10px; font-weight: 800; }
+  .hero p { margin: 0 0 14px; color: var(--mute); font-size: 17px; max-width: 34ch; line-height: 1.45; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .pill { border: 1.5px solid var(--ink); background: transparent; border-radius: 99px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 15px; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  #lang { display: none; }
+
+  /* the lifebuoy mic */
+  .buoy-wrap { display: grid; place-items: center; padding: 18px 0 6px; position: relative; }
+  #mic { position: relative; width: 210px; height: 210px; border-radius: 50%; border: 0; cursor: pointer; padding: 0; color: var(--ink);
+    background: conic-gradient(var(--turmeric) 0 12.5%, #fff 0 25%, var(--turmeric) 0 37.5%, #fff 0 50%, var(--turmeric) 0 62.5%, #fff 0 75%, var(--turmeric) 0 87.5%, #fff 0 100%);
+    box-shadow: 0 18px 36px -14px rgba(20,36,63,.55), inset 0 0 0 5px rgba(20,36,63,.08); animation: bob 5s ease-in-out infinite; }
+  #mic .hole { position: absolute; inset: 40px; border-radius: 50%; background: var(--sea); box-shadow: inset 0 6px 14px rgba(20,36,63,.22); display: grid; place-items: center; text-align: center; }
+  #mic .hole svg { width: 46px; height: 46px; }
+  #mic .lbl { display: block; font-weight: 800; font-size: 15px; margin-top: 2px; line-height: 1.1; }
+  #mic.live { background: conic-gradient(var(--coral) 0 12.5%, #fff 0 25%, var(--coral) 0 37.5%, #fff 0 50%, var(--coral) 0 62.5%, #fff 0 75%, var(--coral) 0 87.5%, #fff 0 100%); animation: none; }
+  #mic.live .hole { background: #FFF1EE; }
+  @keyframes bob { 50% { transform: translateY(-7px) rotate(2deg); } }
+  .wave { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 34px; margin-top: 12px; opacity: 0; transition: opacity .2s; }
+  .wave.on { opacity: 1; }
+  .wave b { width: 6px; border-radius: 4px; background: var(--coral); height: 8px; animation: eq 0.9s ease-in-out infinite; }
+  .wave b:nth-child(2) { animation-delay: .12s; } .wave b:nth-child(3) { animation-delay: .24s; } .wave b:nth-child(4) { animation-delay: .36s; } .wave b:nth-child(5) { animation-delay: .48s; } .wave b:nth-child(6) { animation-delay: .6s; } .wave b:nth-child(7) { animation-delay: .72s; }
+  @keyframes eq { 50% { height: 32px; } }
+
+  .steps { display: flex; justify-content: center; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; color: var(--mute); }
+  .steps li { display: flex; align-items: center; gap: 6px; }
+  .steps li + li::before { content: ""; width: 22px; height: 2px; background: var(--line); margin-right: 4px; }
+  .steps .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--paper); border: 1.5px solid var(--line); }
+  .steps li.now { color: var(--ink); } .steps li.now .n { background: var(--turmeric); border-color: var(--turmeric); color: var(--ink); }
+  .steps li.done .n { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* conversation */
+  .thread { display: grid; gap: 12px; }
+  .bubble { max-width: 92%; padding: 14px 16px; border-radius: 18px; line-height: 1.4; font-size: 19px; overflow-wrap: anywhere; }
+  .bubble small { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; opacity: .7; }
+  .bubble.bot { background: var(--ink); color: #fff; border-bottom-left-radius: 6px; }
+  .bubble.you { background: var(--paper); border: 1px solid var(--line); margin-left: auto; border-bottom-right-radius: 6px; min-height: 30px; }
+
+  /* form slip */
+  .slip { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 16px 16px; position: relative; box-shadow: 0 10px 24px -16px rgba(20,36,63,.45); }
+  .slip::before { content: ""; display: block; height: 10px; margin: 0 -16px 6px; border-bottom: 2px dashed var(--line); }
+  .slip h3 { margin: 6px 0 8px; font-size: 15px; color: var(--mute); }
+  .f { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #E4EEEA; opacity: 0; animation: fill .35s ease forwards; }
+  .f:nth-of-type(2) { animation-delay: .12s; } .f:nth-of-type(3) { animation-delay: .24s; } .f:nth-of-type(4) { animation-delay: .36s; }
+  @keyframes fill { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .f span { color: var(--mute); font-size: 15px; } .f b { text-align: right; font-size: 17px; }
+  .f b .badge, .badge { color: #fff; font-size: 13px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 800; color: #fff; }
+  .badge.critical { background: var(--coral); } .badge.high { background: var(--amber); } .badge.medium { background: var(--teal); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { border: 1.5px solid var(--ink); background: var(--paper); border-radius: 12px; padding: 13px 18px; font-weight: 800; cursor: pointer; font-size: 16px; }
+  .btn.go { background: var(--teal); border-color: var(--teal); color: #fff; } .btn.no { border-color: var(--coral); color: var(--coral); }
+  .btn.sm { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
+  .panel { background: rgba(255,255,255,.65); border: 1px dashed #9DBBB1; border-radius: var(--r-md); padding: 14px; }
+  .panel h3 { margin: 0 0 10px; font-size: 16px; }
+  select.field, input[type=text] { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 16px; }
+  .chip { padding: 8px 12px; border-radius: 99px; background: #fff; border: 1.5px solid var(--line); cursor: pointer; font-size: 14.5px; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--turmeric); border-color: var(--turmeric-deep); }
+  .mute { color: var(--mute); font-size: 14px; }
+  .stack > * + * { margin-top: 12px; }
+
+  /* dashboard */
+  .strip { display: flex; flex-wrap: wrap; gap: 26px; margin: 0 0 16px; }
+  .strip div { min-width: 90px; } .strip b { display: block; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+  .strip span { color: var(--mute); font-weight: 600; font-size: 14px; }
+  .strip .crit b { color: var(--coral); }
+  .dash { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 880px) { .dash { grid-template-columns: 1.35fr 1fr; align-items: start; } .mapbox { position: sticky; top: 16px; } }
+  .item { background: var(--paper); border: 1px solid var(--line); border-left-width: 8px; border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 12px; }
+  .item.critical { border-left-color: var(--coral); } .item.high { border-left-color: var(--amber); } .item.medium { border-left-color: var(--teal); }
+  .item.resolved { opacity: .5; }
+  .item .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .item h4 { margin: 0; font-size: 19px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tag { font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #EAF2EF; border: 1px solid var(--line); }
+  .quote { color: var(--mute); font-size: 14.5px; margin: 6px 0 10px; }
+  .empty { padding: 28px; text-align: center; color: var(--mute); border: 1px dashed #9DBBB1; border-radius: var(--r-md); }
+  svg.map { width: 100%; height: auto; border-radius: var(--r-lg); display: block; }
+
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; z-index: 9; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .f { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C20 3 7 17 7 26a13 13 0 0 0 26 0C33 17 20 3 20 3z" fill="#14243F"/><path d="M13 27c2-3 4-3 7 0s5 3 7 0" stroke="#F2A81D" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <div><h1>Neer Seva · நீர் சேவை</h1><small>Flood and cyclone help, by voice</small></div>
+    </div>
+    <span class="net" id="netPill"><i></i><span id="net">online</span></span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button id="tabCaller" class="on" role="tab">I need help</button>
+    <button id="tabDash" role="tab">Responder dashboard</button>
+  </div>
+
+  <section id="caller" class="caller">
+    <div class="hero">
+      <h2>Speak. We'll fill in the form.</h2>
+      <p>Tell us where you are and what you need, in your own language. Mixing languages is fine.</p>
+      <div class="pills" id="langPills" role="group" aria-label="Language">
+        <button class="pill" data-l="ta" aria-pressed="true">தமிழ்</button>
+        <button class="pill" data-l="te" aria-pressed="false">తెలుగు</button>
+        <button class="pill" data-l="ml" aria-pressed="false">മലയാളം</button>
+        <button class="pill" data-l="hi" aria-pressed="false">हिन्दी</button>
+        <button class="pill" data-l="en" aria-pressed="false">English</button>
+      </div>
+      <select id="lang" aria-hidden="true" tabindex="-1">
+        <option value="ta">Tamil</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="en">English</option>
+      </select>
+      <div class="buoy-wrap">
+        <button id="mic" aria-label="Tap and speak"><span class="hole"><span><svg viewBox="0 0 24 24" fill="none" stroke="#14243F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="#14243F"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lbl" id="micLbl">Tap and speak</span></span></span></button>
+        <div class="wave" id="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      </div>
+      <ol class="steps" id="steps" aria-label="Progress">
+        <li class="now"><span class="n">1</span>Speak</li><li><span class="n">2</span>Check</li><li><span class="n">3</span>Sent</li>
+      </ol>
+    </div>
+
+    <div class="stack">
+      <div class="thread" aria-live="polite">
+        <div class="bubble bot"><small>Neer Seva</small><span id="say">Tap the ring and tell me where you are and what you need.</span></div>
+        <div class="bubble you"><small>You</small><span id="heard">Your words will appear here.</span></div>
+      </div>
+
+      <div class="slip hide" id="draftBox">
+        <h3>Your request</h3>
+        <div id="draft"></div>
+        <div class="row" style="margin-top:14px"><button class="btn go" id="yes">Yes, send it</button><button class="btn no" id="no">No, say it again</button></div>
+      </div>
+
+      <div class="panel hide" id="tapBox">
+        <h3>Having trouble? Tap instead.</h3>
+        <select class="field" id="tapLoc" aria-label="Your area"></select>
+        <div class="row" id="tapNeeds" style="margin:12px 0"></div>
+        <button class="btn go" id="tapSend">Send request</button>
+      </div>
+
+      <div class="panel">
+        <h3>No microphone? Type or pick an example.</h3>
+        <div class="row" style="margin-bottom:10px;flex-wrap:nowrap">
+          <input type="text" id="typed" placeholder="e.g. Amma is stuck upstairs, water is rising, near Velachery" aria-label="Type your request">
+          <button class="btn" id="typedSend">Send</button>
+        </div>
+        <div class="row" id="examples"></div>
+      </div>
+
+      <div class="row" style="align-items:center"><button class="btn" id="statusBtn">Check my request status</button><span class="mute" id="myId"></span></div>
+    </div>
+  </section>
+
+  <section id="dash" class="hide">
+    <div class="strip" id="stats"></div>
+    <div class="dash">
+      <div id="list"></div>
+      <div class="mapbox"><svg class="map" id="map" viewBox="0 0 300 380" role="img" aria-label="Map of open requests"></svg></div>
+    </div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
